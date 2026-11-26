@@ -1,0 +1,8 @@
+# Override file for REAL hardware (Ubuntu host, or Windows 11 + WSL2 with usbipd-win).
+# Usage:  docker compose -f docker-compose.yml -f docker-compose.hardware.yml up -d --build
+services:
+  water-bridge:
+    environment:
+      SIMULATE_MODE: "false"
+    devices:
+      - /dev/ttyUSB0:/dev/ttyUSB0

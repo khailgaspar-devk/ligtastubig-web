@@ -1,0 +1,5 @@
+# Keep Linux line endings for scripts even when cloned on Windows
+*.sh   text eol=lf
+*.cron text eol=lf
+*.yml  text eol=lf
+Dockerfile text eol=lf

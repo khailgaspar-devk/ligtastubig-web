@@ -1,0 +1,52 @@
+name: ligtastubig
+
+services:
+  water-bridge:
+    build: ./water-bridge
+    container_name: water-bridge
+    restart: unless-stopped
+    environment:
+      SIMULATE_MODE: "true"        # set to "false" with real hardware (see docker-compose.hardware.yml)
+      SERIAL_PORT: /dev/ttyUSB0
+      BAUD: "9600"
+      SIM_INTERVAL: "2"
+      SIM_FAULTS: "true"
+      TZ: Asia/Manila
+    volumes:
+      - tubig_data:/shared
+
+  log-auditor:
+    build: ./log-auditor
+    container_name: log-auditor
+    restart: unless-stopped
+    depends_on:
+      - water-bridge
+    environment:
+      KEEP_ROWS: "200"
+      ARCHIVE_KEEP: "120"
+      TZ: Asia/Manila
+    volumes:
+      - tubig_data:/shared
+
+  java-web-app:
+    build: ./java-web-app
+    container_name: java-web-app
+    restart: unless-stopped
+    depends_on:
+      - water-bridge
+    environment:
+      CSV_PATH: /shared/water_events.csv
+      PORT: "8080"
+      TZ: Asia/Manila
+    ports:
+      - "8080:8080"
+    volumes:
+      - tubig_data:/shared:ro      # read-only: the web app can never alter the logs
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080' || exit 1"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+volumes:
+  tubig_data:
